@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Downloader</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 60px auto;
+      padding: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    button {
+      padding: 12px 18px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .msg {
+      color: red;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Download video as MP4</h1>
+  <p>Paste a supported video URL below.</p>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="msg">
+        {% for message in messages %}
+          <div>{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <form action="/download" method="POST">
+    <input type="text" name="url" placeholder="Paste YouTube / Instagram / TikTok link" required />
+    <button type="submit">Download</button>
+  </form>
+</body>
+</html>
