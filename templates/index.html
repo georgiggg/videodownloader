@@ -3,19 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Video Downloader</title>
+  <title>Media Downloader</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 700px;
-      margin: 60px auto;
+      max-width: 760px;
+      margin: 50px auto;
       padding: 20px;
     }
-    input {
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      border: 1px solid #ccc;
+      background: #f5f5f5;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #ddd;
+      font-weight: bold;
+    }
+    .tab {
+      display: none;
+      border: 1px solid #ddd;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    .tab.active {
+      display: block;
+    }
+    input, textarea {
       width: 100%;
       padding: 12px;
       font-size: 16px;
       margin-bottom: 12px;
+      box-sizing: border-box;
+    }
+    textarea {
+      min-height: 220px;
+      resize: vertical;
     }
     button {
       padding: 12px 18px;
@@ -25,12 +54,17 @@
     .msg {
       color: red;
       margin-bottom: 12px;
+      word-break: break-word;
+    }
+    .note {
+      color: #444;
+      font-size: 14px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <h1>Download video as MP4</h1>
-  <p>Paste a supported video URL below.</p>
+  <h1>Media Downloader</h1>
 
   {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -42,9 +76,42 @@
     {% endif %}
   {% endwith %}
 
-  <form action="/download" method="POST">
-    <input type="text" name="url" placeholder="Paste YouTube / Instagram / TikTok link" required />
-    <button type="submit">Download</button>
-  </form>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('video', this)">Video</button>
+    <button class="tab-btn" onclick="showTab('songs', this)">MP3 Downloads from YouTube</button>
+  </div>
+
+  <div id="video" class="tab active">
+    <h2>Download video as mobile-safe MP4</h2>
+    <form action="/download" method="POST">
+      <input type="text" name="url" placeholder="Paste YouTube / Instagram / TikTok link" required />
+      <button type="submit">Download</button>
+    </form>
+    <div class="note">This converts the final file for better phone playback.</div>
+  </div>
+
+  <div id="songs" class="tab">
+    <h2>MP3 Downloads from YouTube</h2>
+    <form action="/songs" method="POST">
+      <textarea name="song_list" placeholder="Paste one song per line, for example:
+Drake - God's Plan
+The Weeknd - Starboy
+Travis Scott - FE!N" required></textarea>
+      <button type="submit">Download</button>
+    </form>
+    <div class="note">
+      One song returns one MP3. Multiple songs return one ZIP of MP3 files.
+      Search prefers lyric/audio uploads over official music videos.
+    </div>
+  </div>
+
+  <script>
+    function showTab(tabId, btn) {
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(tabBtn => tabBtn.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+  </script>
 </body>
 </html>
